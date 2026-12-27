@@ -1,0 +1,32 @@
+# Personal data: never publish
+config.json
+config.json.bak
+playlists_db.json*
+old-data/
+.env
+*.pem
+*.key
+
+# Build output and release files
+build/
+dist/
+*.zip
+
+# Original artwork that the pixelated icon was made from
+spotify_robot.ico
+spotify_robot.png
+
+# The banner is committed in docs/images; this copy is for GitHub's settings page
+/social-preview.png
+
+# Python, editors and system files
+__pycache__/
+*.pyc
+.venv/
+venv/
+.idea/
+.vscode/
+.claude/
+.DS_Store
+Thumbs.db
+Desktop.ini
