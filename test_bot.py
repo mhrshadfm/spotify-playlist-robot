@@ -222,6 +222,22 @@ class TestRobot(CleanDataFolder):
         self.assertLessEqual(len(self.actions), 6)
         self.assertEqual(pm.get_unprocessed_tracks("My Mix"), ["a", "b"])
 
+    def test_song_counts_when_stopped_while_clearing_the_search(self):
+        row = app_data.DEFAULT_CONFIG["coordinates"]["searched_playlist_item"]
+        chosen = {
+            MODE_MOUSE: [("move", row["x"], row["y"]), ("click",)],
+            MODE_KEYBOARD: [("type", "My Mix"), ("keys", "enter")],
+        }
+        for mode, last_actions in chosen.items():
+            with self.subTest(mode=mode):
+                pm.save_playlist("My Mix", ["a", "b"])
+                pm.update_processed_index("My Mix", 0)
+                self.actions.clear()
+                robot = self.robot(should_stop=lambda: self.actions[-2:] == last_actions)
+                with self.assertRaises(RobotStopped):
+                    robot.run(mode, ["a", "b"], "My Mix")
+                self.assertEqual(pm.get_unprocessed_tracks("My Mix"), ["b"])
+
     def test_wait_reacts_quickly_to_stop(self):
         start = time.monotonic()
         with self.assertRaises(RobotStopped):

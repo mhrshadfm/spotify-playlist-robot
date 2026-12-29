@@ -310,6 +310,16 @@ class Robot:
         else:
             self._add_with_mouse(track, playlist)
 
+    def clear_search(self, mode):
+        """Step 8. The song is already in the playlist when this starts."""
+        if self.dry_run:
+            return
+        self.wait(self.delay("delay_between_actions", 0.12))
+        if mode == MODE_KEYBOARD:
+            self._clear_with_keyboard()
+        else:
+            self._clear_with_mouse()
+
     def _simulate_track(self, mode, track, playlist):
         if mode == MODE_KEYBOARD:
             self.log(f"    [DRY-RUN] Ctrl+L, type '{track}', open menu, 'Add to playlist', type '{playlist}', Enter")
@@ -344,8 +354,8 @@ class Robot:
         type_into_field(playlist, self.speed, self.check_stop)
         self.wait(self.scaled(0.3, 0.08))
         self.press("enter")
-        self.wait(self.delay("delay_between_actions", 0.12))
 
+    def _clear_with_keyboard(self):
         # 8. Clear the search for the next song
         self.require_spotify()
         self.press("ctrl", "l")
@@ -374,8 +384,8 @@ class Robot:
 
         # 7. Choose the playlist
         self.click("searched_playlist_item")
-        self.wait(self.delay("delay_between_actions", 0.12))
 
+    def _clear_with_mouse(self):
         # 8. Clear the search field, and close any menu that is still open
         if self.coordinates["clear_search_btn"]["x"] != 0:  # negative on a monitor left of the main one
             self.click("clear_search_btn")
@@ -420,6 +430,7 @@ class Robot:
             if not self.dry_run:
                 playlist_manager.mark_track_processed(playlist, track)
             on_progress(number)
+            self.clear_search(mode)
 
 
 # ==============================================================================
