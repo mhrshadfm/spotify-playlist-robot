@@ -114,6 +114,13 @@ class TestPlaylistMemory(CleanDataFolder):
             pm.mark_track_processed("Mix", track)
             self.assertEqual(pm.get_playlist("Mix")["last_processed_index"], expected)
 
+    def test_starting_over_does_not_jump_to_a_later_copy(self):
+        pm.save_playlist("Mix", ["a", "b", "c", "a"])
+        pm.update_processed_index("Mix", 2)
+        for track, left in (("a", ["c", "a"]), ("b", ["c", "a"]), ("c", ["a"]), ("a", [])):
+            pm.mark_track_processed("Mix", track)
+            self.assertEqual(pm.get_unprocessed_tracks("Mix"), left)
+
     def test_editing_keeps_progress_on_the_same_song(self):
         pm.save_playlist("Mix", list("abcdef"))
         pm.update_processed_index("Mix", 4)

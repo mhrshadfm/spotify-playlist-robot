@@ -120,9 +120,12 @@ def mark_track_processed(name, track):
     """
     with app_data.FILE_LOCK:
         entry = get_playlist(name)
-        if entry and track in entry["tracks"][entry["last_processed_index"]:]:
-            position = entry["tracks"].index(track, entry["last_processed_index"])
-            update_processed_index(name, position + 1)
+        if not entry:
+            return
+        index = entry["last_processed_index"]
+        finished, waiting = entry["tracks"][:index], entry["tracks"][index:]
+        if track in waiting and (track == waiting[0] or track not in finished):
+            update_processed_index(name, index + waiting.index(track) + 1)
 
 
 def delete_playlist(name):
