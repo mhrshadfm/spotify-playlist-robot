@@ -861,6 +861,7 @@ class PlaylistLibraryWindow(tk.Toplevel):
         self.selected_playlist = None
         self.build_ui()
         self.load_playlist_list()
+        self.protocol("WM_DELETE_WINDOW", self.on_close)
 
     def build_ui(self):
         # Header
@@ -973,6 +974,22 @@ class PlaylistLibraryWindow(tk.Toplevel):
         btn_reset = tk.Button(r2, text="🔄 Reset Progress", font=("Segoe UI", 8), bg="#282828", fg=TEXT_MUTED, activebackground="#383838", relief="flat", padx=8, pady=3, cursor="hand2", command=self.reset_progress)
         btn_reset.pack(side="right")
 
+    def on_close(self):
+        if self.keep_typed_changes():
+            self.destroy()
+
+    def keep_typed_changes(self):
+        """Offers to save a list that was changed but not saved. Returns False if the user cancels."""
+        saved = playlist_manager.get_playlist(self.selected_playlist)
+        shown = app_data.parse_tracks(self.tracks_textbox.get("1.0", tk.END))
+        if saved is None or shown == app_data.parse_tracks("\n".join(saved["tracks"])):
+            return True
+        answer = messagebox.askyesnocancel("Unsaved Changes", f"The song list of '{self.selected_playlist}' was changed but not saved.\n\nSave the changes first?", parent=self)
+        if answer:
+            playlist_manager.save_playlist(self.selected_playlist, shown)
+            self.parent.update_playlist_memory_badge()
+        return answer is not None
+
     def load_playlist_list(self):
         self.pl_listbox.delete(0, tk.END)
         playlists = playlist_manager.list_playlists()
@@ -995,9 +1012,14 @@ class PlaylistLibraryWindow(tk.Toplevel):
 
     def on_playlist_select(self, event=None):
         selection = self.pl_listbox.curselection()
-        if selection:
-            pl_name = self.pl_listbox.get(selection[0])
+        pl_name = self.pl_listbox.get(selection[0]) if selection else self.selected_playlist
+        if pl_name == self.selected_playlist:
+            return
+        if self.keep_typed_changes():
             self.select_playlist_by_name(pl_name)
+        else:
+            self.pl_listbox.selection_clear(0, tk.END)
+            self.pl_listbox.selection_set(self.pl_listbox.get(0, tk.END).index(self.selected_playlist))
 
     def select_playlist_by_name(self, name):
         self.selected_playlist = name
@@ -1037,7 +1059,7 @@ class PlaylistLibraryWindow(tk.Toplevel):
             messagebox.showerror("Error", f"Could not copy: {e}")
 
     def load_all_to_robot(self):
-        if not self.selected_playlist:
+        if not self.selected_playlist or not self.keep_typed_changes():
             return
         raw = self.tracks_textbox.get("1.0", tk.END).strip()
         lines = app_data.parse_tracks(raw)
@@ -1051,7 +1073,7 @@ class PlaylistLibraryWindow(tk.Toplevel):
         self.destroy()
 
     def resume_to_robot(self):
-        if not self.selected_playlist:
+        if not self.selected_playlist or not self.keep_typed_changes():
             return
         unprocessed = playlist_manager.get_unprocessed_tracks(self.selected_playlist)
         pl_data = playlist_manager.get_playlist(self.selected_playlist)
@@ -1075,7 +1097,7 @@ class PlaylistLibraryWindow(tk.Toplevel):
         self.destroy()
 
     def append_clipboard(self):
-        if not self.selected_playlist:
+        if not self.selected_playlist or not self.keep_typed_changes():
             return
         try:
             content = pyperclip.paste()
@@ -1111,7 +1133,7 @@ class PlaylistLibraryWindow(tk.Toplevel):
         messagebox.showinfo("Saved", f"Changes saved! Total songs: {len(pl_entry.get('tracks', []))}")
 
     def reset_progress(self):
-        if not self.selected_playlist:
+        if not self.selected_playlist or not self.keep_typed_changes():
             return
         playlist_manager.update_processed_index(self.selected_playlist, 0)
         self.select_playlist_by_name(self.selected_playlist)
@@ -1119,6 +1141,8 @@ class PlaylistLibraryWindow(tk.Toplevel):
         messagebox.showinfo("Reset", f"Progress reset for '{self.selected_playlist}'. Next run will start at track #1.")
 
     def create_new_playlist(self):
+        if not self.keep_typed_changes():
+            return
         name = simpledialog.askstring("New Playlist", "Enter new playlist name:", parent=self)
         if name and name.strip():
             clean_name = name.strip()
