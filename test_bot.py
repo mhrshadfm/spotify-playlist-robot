@@ -296,6 +296,19 @@ class TestWindow(CleanDataFolder):
         self.assertLess(self.app.progress_bar["value"], 110)
         self.assertIn("Robot stopped", self.app.log_text.get("1.0", "end"))
 
+    def test_escape_still_stops_after_a_failed_update(self):
+        self.app.dry_run_var.set(True)
+        with mock.patch.object(gui_app.playlist_manager, "get_playlist", side_effect=PermissionError("file is locked")), \
+                mock.patch.object(self.app, "report_callback_exception", lambda *_: None):
+            self.app.start_automation()
+            end = time.time() + 5
+            while self.app.progress_bar["value"] < 2 and time.time() < end:
+                self.app.update()
+        with mock.patch.object(spotify_bot, "is_key_down", lambda key: True):
+            self.run_until_finished()
+        self.assertLess(self.app.progress_bar["value"], 110)
+        self.assertIn("file is locked", self.app.log_text.get("1.0", "end"))
+
     def test_mouse_mode_needs_calibrated_positions(self):
         self.app.start_automation()
         self.assertFalse(self.app.is_running())

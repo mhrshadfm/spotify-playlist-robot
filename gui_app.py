@@ -103,7 +103,10 @@ class SpotifyBotGUI(tk.Tk):
                 action = self.ui_queue.get_nowait()
             except queue.Empty:
                 break
-            action()
+            try:
+                action()
+            except Exception as e:  # must not end this loop, because it also watches the ESC key
+                self.log_message(f"[!] The window could not be updated: {e}")
         if self.is_running() and not self.stop_requested and self.robot.escape_pressed():
             self.log_message("\n[!] EMERGENCY STOP: ESC key pressed by user!")
             self.stop_requested = True
