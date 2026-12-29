@@ -513,7 +513,7 @@ Choose an operation:
             return 1
 
     if mode == MODE_MOUSE and not dry_run and not app_data.is_calibrated(config["coordinates"]):
-        print("[!] The 6 screen positions are not set yet. Run this first: python spotify_bot.py --calibrate")
+        print("[!] Not all 6 screen positions are set yet. Run this first: python spotify_bot.py --calibrate")
         return 1
 
     return 0 if run_from_terminal(mode, tracks, args.playlist, config, dry_run) else 1

@@ -645,7 +645,7 @@ class SpotifyBotGUI(tk.Tk):
             messagebox.showerror("Check the Numbers", "X and Y must be whole numbers for:\n\n" + "\n".join(invalid))
             return
         if mode == MODE_MOUSE and not dry_run and not app_data.is_calibrated(coords):
-            messagebox.showwarning("Set the Positions First", "The 6 screen positions are still the example numbers, so the robot would click in the wrong places.\n\nClick '6-Step Walkthrough' to set them.")
+            messagebox.showwarning("Set the Positions First", "Some of the 6 screen positions are still the example numbers, so the robot would click in the wrong places.\n\nClick '6-Step Walkthrough' to set them.")
             return
 
         self.btn_start.config(state="disabled", bg="#333333", fg=TEXT_MUTED)
