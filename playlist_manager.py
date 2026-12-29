@@ -7,6 +7,7 @@
 """
 
 import os
+from collections import Counter
 from datetime import datetime
 
 import app_data
@@ -70,11 +71,20 @@ def get_playlist(name):
 
 
 def _progress_after_edit(old_tracks, old_index, new_tracks):
-    """Keeps progress on the same song when songs before it are removed or added."""
-    for position in range(old_index - 1, -1, -1):
-        if old_tracks[position] in new_tracks:
-            return new_tracks.index(old_tracks[position]) + 1
-    return 0
+    """
+    Keeps progress on the same song when songs before it are removed or added.
+    Never moves past a song that was still waiting in the old list.
+    """
+    finished = Counter(old_tracks[:old_index])
+    waiting = set(old_tracks[old_index:])
+    index = 0
+    for position, track in enumerate(new_tracks, start=1):
+        if finished[track] > 0:
+            finished[track] -= 1
+            index = position
+        elif track in waiting:
+            break
+    return index
 
 
 def save_playlist(name, tracks, append=False):
