@@ -20,6 +20,7 @@ import argparse
 import ctypes
 import os
 import sys
+import threading
 import time
 from ctypes import wintypes
 
@@ -237,7 +238,7 @@ class Robot:
     # ---- stopping and timing -------------------------------------------------
     def escape_pressed(self):
         """True when the user holds ESC. Ignores the ESC that the robot presses itself."""
-        return not self._pressing_escape and is_key_down(VK_ESCAPE)
+        return is_key_down(VK_ESCAPE) and not self._pressing_escape
 
     def check_stop(self):
         if self.should_stop():
@@ -443,7 +444,16 @@ class Robot:
 # ==============================================================================
 def run_from_terminal(mode, tracks, playlist, config, dry_run=False):
     """Returns True when every song was processed."""
-    robot = Robot(config["settings"], config["coordinates"], dry_run=dry_run)
+    stop_requested, finished = threading.Event(), threading.Event()
+    robot = Robot(config["settings"], config["coordinates"], should_stop=stop_requested.is_set, dry_run=dry_run)
+
+    def watch_escape():
+        """A short press can start and end while the mouse is moving, so the key is watched all the time."""
+        while not finished.is_set():
+            if robot.escape_pressed():
+                stop_requested.set()
+            time.sleep(0.01)
+
     print("\n" + "=" * 65)
     print(f"[>] MODE {mode} | Speed: {robot.speed:.1f}x | Playlist: '{playlist}' | {len(tracks)} songs")
     print("[!] Emergency Stop: flick the mouse to a screen corner OR press ESC!")
@@ -455,6 +465,7 @@ def run_from_terminal(mode, tracks, playlist, config, dry_run=False):
         nonlocal done
         done = number
 
+    threading.Thread(target=watch_escape, daemon=True).start()
     try:
         robot.run(mode, tracks, playlist, on_progress)
     except (RobotStopped, KeyboardInterrupt):
@@ -466,6 +477,8 @@ def run_from_terminal(mode, tracks, playlist, config, dry_run=False):
     else:
         print(f"\n[OK] Finished all {len(tracks)} songs.")
         return True
+    finally:
+        finished.set()
     return False
 
 
