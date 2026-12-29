@@ -221,6 +221,13 @@ class TestRobot(CleanDataFolder):
             self.robot(should_stop=lambda: time.monotonic() - start > 0.1).wait(10)
         self.assertLess(time.monotonic() - start, 1)
 
+    def test_corner_stop_knows_every_monitor(self):
+        self.assertIn((0, 0), spotify_bot.screen_corners())  # the main monitor always starts there
+        both = [(0, 0), (0, 1079), (1919, 0), (1919, 1079), (-1280, 0), (-1280, 1023), (-1, 0), (-1, 1023)]
+        with mock.patch.object(spotify_bot, "screen_corners", lambda: both):
+            self.robot().run(MODE_MOUSE, ["Song"], "My Mix")
+        self.assertEqual(spotify_bot.pyautogui.FAILSAFE_POINTS, both)
+
     def test_own_escape_key_is_not_an_emergency_stop(self):
         robot = self.robot()
         with mock.patch.object(spotify_bot, "is_key_down", lambda key: True):

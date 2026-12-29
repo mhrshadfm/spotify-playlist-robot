@@ -144,6 +144,10 @@ for _name in ("IsWindowVisible", "GetWindowTextLengthW", "IsIconic", "SetForegro
 user32.ShowWindow.argtypes = [wintypes.HWND, ctypes.c_int]
 _EnumWindowsProc = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
 user32.EnumWindows.argtypes = [_EnumWindowsProc, wintypes.LPARAM]
+_MonitorEnumProc = ctypes.WINFUNCTYPE(
+    wintypes.BOOL, wintypes.HMONITOR, wintypes.HDC, ctypes.POINTER(wintypes.RECT), wintypes.LPARAM
+)
+user32.EnumDisplayMonitors.argtypes = [wintypes.HDC, ctypes.c_void_p, _MonitorEnumProc, wintypes.LPARAM]
 
 
 def _window_program(hwnd):
@@ -193,6 +197,19 @@ def bring_spotify_to_foreground():
         user32.ShowWindow(hwnd, 9)
     user32.SetForegroundWindow(hwnd)
     return True
+
+
+def screen_corners():
+    """The corners of every monitor. PyAutoGUI itself only knows those of the main one."""
+    corners = []
+
+    def callback(monitor, dc, area, _):
+        area = area.contents
+        corners.extend((x, y) for x in (area.left, area.right - 1) for y in (area.top, area.bottom - 1))
+        return True
+
+    user32.EnumDisplayMonitors(None, None, _MonitorEnumProc(callback), 0)
+    return corners
 
 
 def is_key_down(vk_code):
@@ -388,6 +405,7 @@ class Robot:
         pyautogui.FailSafeException if it ends early.
         """
         if not self.dry_run:
+            pyautogui.FAILSAFE_POINTS = screen_corners() or pyautogui.FAILSAFE_POINTS
             if not bring_spotify_to_foreground():
                 raise SpotifyNotReady("Spotify is not open. Open the Spotify desktop app and try again.")
             self.log(f"[*] Switching to Spotify. Starting in {START_COUNTDOWN} seconds, hands off the mouse!")
