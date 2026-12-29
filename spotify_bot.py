@@ -504,10 +504,11 @@ def main():
         run_calibration(args.config)
         return 0
 
-    if not os.path.exists(args.tracks):
-        print(f"[!] Track list file not found: {args.tracks}")
+    try:
+        tracks = app_data.read_tracks_file(args.tracks)
+    except OSError as e:
+        print(f"[!] Could not read the track list file: {e}")
         return 1
-    tracks = app_data.read_tracks_file(args.tracks)
     if not tracks:
         print(f"[!] No songs found in: {args.tracks}")
         return 1

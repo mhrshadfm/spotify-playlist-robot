@@ -359,6 +359,15 @@ class TestTyping(unittest.TestCase):
         gui.hotkey.assert_called_once_with("ctrl", "v")
 
 
+class TestCommandLine(CleanDataFolder):
+    def test_unreadable_track_list_is_reported(self):
+        for path in (TEST_DATA_DIR, os.path.join(TEST_DATA_DIR, "missing.txt")):  # a folder, and no file at all
+            with self.subTest(path=path), mock.patch("builtins.print") as output, \
+                    mock.patch("sys.argv", ["spotify_bot.py", "--mode", "1", "--dry-run", "--tracks", path]):
+                self.assertEqual(spotify_bot.main(), 1)
+                self.assertIn("Could not read the track list", output.call_args[0][0])
+
+
 class TestWindow(CleanDataFolder):
     """Opens the real window off screen and uses it like a person would."""
 
