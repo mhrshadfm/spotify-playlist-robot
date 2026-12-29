@@ -248,8 +248,13 @@ class Robot:
         return self.scaled(self.settings.get(name, app_data.DEFAULT_CONFIG["settings"][name]), minimum)
 
     # ---- single actions ------------------------------------------------------
-    def press(self, *keys):
+    def check_typing(self):
+        """Runs before every key: a window that pops up must not receive the rest."""
         self.check_stop()
+        self.require_spotify()
+
+    def press(self, *keys):
+        self.check_typing()
         pyautogui.hotkey(*keys)
 
     def click(self, target):
@@ -274,7 +279,7 @@ class Robot:
         self.wait(self.scaled(0.08, 0.03))
         self.press("backspace")
         self.wait(self.scaled(0.08, 0.03))
-        type_into_field(text, self.speed, self.check_stop)
+        type_into_field(text, self.speed, self.check_typing)
 
     def confirm_search(self):
         self.wait(self.delay("search_delay", 0.35))
@@ -324,7 +329,7 @@ class Robot:
 
         # 5-7. Filter the playlists and choose the first one
         self.require_spotify()
-        type_into_field(playlist, self.speed, self.check_stop)
+        type_into_field(playlist, self.speed, self.check_typing)
         self.wait(self.scaled(0.3, 0.08))
         self.press("enter")
         self.wait(self.delay("delay_between_actions", 0.12))
@@ -373,7 +378,7 @@ class Robot:
         self.wait(self.scaled(0.15, 0.08))
 
     def _press_escape(self):
-        self.check_stop()
+        self.check_typing()
         self._pressing_escape = True
         try:
             pyautogui.press("esc")
