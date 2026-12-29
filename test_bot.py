@@ -226,6 +226,36 @@ class TestRobot(CleanDataFolder):
                 self.robot().run(mode, ["Song"], "My Mix")
         self.assertFalse([a for a in self.actions if a[0] in ("keys", "type")])
 
+    @mock.patch.object(Robot, "wait", lambda self, seconds: self.check_stop())
+    def test_window_that_pops_up_gets_no_keys(self):
+        for mode in (MODE_KEYBOARD, MODE_MOUSE):
+            self.actions.clear()
+            self.focused = True
+            self.robot().run(mode, ["Song"], "My Mix")
+            everything = list(self.actions)
+            for number, action in enumerate(everything):
+                if action[0] != "keys":
+                    continue
+                with self.subTest(mode=mode, key=action, number=number):
+                    self.actions.clear()
+                    with mock.patch.object(spotify_bot, "spotify_has_focus", lambda: len(self.actions) < number), \
+                            self.assertRaises(SpotifyNotReady):
+                        self.robot().run(mode, ["Song"], "My Mix")
+                    self.assertFalse([a for a in self.actions[number:] if a[0] in ("keys", "type")])
+
+    def test_typing_stops_when_another_window_comes_to_the_front(self):
+        typed = []
+
+        def type_slowly(text, speed, check):
+            for char in text:
+                check()
+                typed.append(char)
+                self.focused = len(typed) < 3
+
+        with mock.patch.object(spotify_bot, "type_into_field", type_slowly), self.assertRaises(SpotifyNotReady):
+            self.robot().run(MODE_MOUSE, ["Long song name"], "My Mix")
+        self.assertEqual("".join(typed), "Lon")
+
     def test_stops_in_the_middle_of_a_song(self):
         pm.save_playlist("My Mix", ["a", "b"])
         robot = self.robot(should_stop=lambda: len(self.actions) >= 6)
