@@ -56,7 +56,10 @@ class TestSettings(CleanDataFolder):
         config["coordinates"]["search_bar"].update(x=1194, y=26)
         app_data.save_config(config)
         self.assertEqual(app_data.load_config()["coordinates"]["search_bar"]["x"], 1194)
-        self.assertTrue(app_data.is_calibrated(app_data.load_config()["coordinates"]))
+        self.assertFalse(app_data.is_calibrated(app_data.load_config()["coordinates"]))  # five are still examples
+        for point in config["coordinates"].values():
+            point["y"] += 7
+        self.assertTrue(app_data.is_calibrated(config["coordinates"]))
 
     def test_unusable_values_fall_back_to_defaults(self):
         self.write("config.json", json.dumps({
@@ -299,6 +302,13 @@ class TestWindow(CleanDataFolder):
     def test_mouse_mode_needs_calibrated_positions(self):
         self.app.start_automation()
         self.assertFalse(self.app.is_running())
+        self.assertEqual(self.dialogs, ["Set the Positions First"])
+
+    def test_one_position_is_not_enough_to_start(self):
+        self.app.coord_vars["search_bar"][0].set("1194")
+        with mock.patch.object(gui_app.threading, "Thread") as thread:
+            self.app.start_automation()
+        self.assertFalse(thread.called)
         self.assertEqual(self.dialogs, ["Set the Positions First"])
 
     def test_wrong_number_is_reported_and_not_saved(self):

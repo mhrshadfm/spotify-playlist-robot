@@ -141,9 +141,9 @@ def save_config(config, path=None):
 
 
 def is_calibrated(coordinates):
-    """False while the positions are still the example numbers the app ships with."""
+    """False while any position is still the example number the app ships with."""
     defaults = DEFAULT_CONFIG["coordinates"]
-    return any(
+    return all(
         (coordinates.get(key, {}).get("x"), coordinates.get(key, {}).get("y")) != (point["x"], point["y"])
         for key, point in defaults.items()
     )
