@@ -7,6 +7,8 @@ so the real playlists and calibrated positions stay as they are.
 Run: python -m unittest test_bot
 """
 
+import contextlib
+import io
 import json
 import os
 import shutil
@@ -229,6 +231,25 @@ class TestRobot(CleanDataFolder):
             spotify_bot.pyautogui.press.side_effect = lambda key: seen.append(robot.escape_pressed())
             robot._press_escape()
             self.assertEqual(seen, [False])
+
+    def test_short_escape_press_stops_the_command_line(self):
+        pm.save_playlist("My Mix", ["a", "b"])
+        held = threading.Event()
+
+        def move(x, y, **_):
+            self.actions.append(("move", x, y))
+            if len(self.actions) == 1:  # ESC goes down and up again while the mouse is moving
+                held.set()
+                time.sleep(0.1)
+                held.clear()
+
+        spotify_bot.pyautogui.moveTo.side_effect = move
+        config = {"settings": FAST, "coordinates": {}}
+        with mock.patch.object(spotify_bot, "is_key_down", lambda key: held.is_set()), \
+                contextlib.redirect_stdout(io.StringIO()) as output:
+            self.assertFalse(spotify_bot.run_from_terminal(MODE_MOUSE, ["a", "b"], "My Mix", config))
+        self.assertIn("Stopped by you after 0 of 2 songs", output.getvalue())
+        self.assertEqual(len(self.actions), 1)
 
 
 class TestTyping(unittest.TestCase):
