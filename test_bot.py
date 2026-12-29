@@ -439,6 +439,17 @@ class TestWindow(CleanDataFolder):
         self.assertEqual(library.tracks_textbox.get("1.0", "end").strip(), "")
         library.destroy()
 
+    def test_library_buttons_fit_on_a_scaled_screen(self):
+        normal = self.app.tk.call("tk", "scaling")
+        self.addCleanup(lambda: self.app.tk.call("tk", "scaling", normal))
+        self.app.tk.call("tk", "scaling", 2.0)  # Windows display scale 150%
+        library = gui_app.PlaylistLibraryWindow(self.app)
+        self.addCleanup(library.destroy)
+        library.update()
+        width, height = (int(n) for n in library.geometry().split("+")[0].split("x"))
+        self.assertGreaterEqual(width, min(library.winfo_reqwidth(), library.winfo_screenwidth() - 40))
+        self.assertGreaterEqual(height, min(library.winfo_reqheight(), library.winfo_screenheight() - 90))
+
     def test_calibration_walkthrough(self):
         self.app.launch_calibrator()
         window = self.app.calibration_window
