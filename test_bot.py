@@ -137,6 +137,19 @@ class TestPlaylistMemory(CleanDataFolder):
         pm.save_playlist("Mix", list("xy"))     # a completely different list
         self.assertEqual(pm.get_unprocessed_tracks("Mix"), ["x", "y"])
 
+    def test_editing_never_skips_an_unfinished_song(self):
+        for old, finished, new, left in (
+            ("zam", 1, "amz", "amz"),    # sorted: a and m were not done yet
+            ("aba", 1, "ba", "ba"),      # the finished a was removed, the second one is still waiting
+            ("abac", 3, "abacd", "cd"),  # a repeated song must not move progress back
+        ):
+            with self.subTest(old=old, new=new):
+                pm.save_playlist("Mix", list(old))
+                pm.update_processed_index("Mix", finished)
+                pm.save_playlist("Mix", list(new))
+                self.assertEqual(pm.get_unprocessed_tracks("Mix"), list(left))
+                pm.delete_playlist("Mix")
+
     def test_damaged_file_is_kept(self):
         self.write("playlists_db.json", b'{"Mine": {"tracks": ["a", ')
         self.assertEqual(pm.list_playlists(), [pm.DEFAULT_PLAYLIST_NAME])
