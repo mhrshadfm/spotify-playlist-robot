@@ -181,6 +181,10 @@ class TestRobot(CleanDataFolder):
         self.assertEqual([a[1] for a in self.actions if a[0] == "type"], ["Song", "My Mix"])
         self.assertNotIn(("keys", "enter"), self.actions)
 
+    def test_clears_the_search_on_a_monitor_to_the_left(self):
+        self.robot(coordinates={"clear_search_btn": {"x": -700, "y": 45}}).run(MODE_MOUSE, ["Song"], "My Mix")
+        self.assertIn(("move", -700, 45), self.actions)
+
     def test_enter_setting_works_in_both_modes(self):
         for mode, expected in ((MODE_MOUSE, 1), (MODE_KEYBOARD, 2)):  # keyboard mode also confirms the playlist
             with self.subTest(mode=mode):
