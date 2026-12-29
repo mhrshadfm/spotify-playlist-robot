@@ -152,9 +152,21 @@ def is_calibrated(coordinates):
 # ==============================================================================
 # SONG LISTS
 # ==============================================================================
+# Invisible characters that set the text direction. Web pages and chats add them around Persian and Arabic text.
+_DIRECTION_MARKS = "\u200b\u200e\u200f\u061c\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069\ufeff"
+
+
+def clean_line(line):
+    """Removes spaces and invisible direction marks from both ends."""
+    previous = None
+    while line != previous:
+        previous, line = line, line.strip().strip(_DIRECTION_MARKS)
+    return line
+
+
 def parse_tracks(text):
     """One song per line. Empty lines and lines starting with # are skipped."""
-    lines = (line.strip().lstrip("\ufeff").strip() for line in text.splitlines())
+    lines = (clean_line(line) for line in text.splitlines())
     return [line for line in lines if line and not line.startswith("#")]
 
 
