@@ -360,7 +360,7 @@ class Robot:
         self.wait(self.delay("delay_between_actions", 0.12))
 
         # 8. Clear the search field, and close any menu that is still open
-        if self.coordinates["clear_search_btn"]["x"] > 0:
+        if self.coordinates["clear_search_btn"]["x"] != 0:  # negative on a monitor left of the main one
             self.click("clear_search_btn")
             self.wait(self.scaled(0.25, 0.08))
         self._press_escape()
