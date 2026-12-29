@@ -425,6 +425,40 @@ class TestWindow(CleanDataFolder):
         self.app.save_current_to_memory()
         self.assertEqual(pm.get_playlist("My Mix")["tracks"], list("abcd"))
 
+    def test_library_asks_before_dropping_typed_changes(self):
+        for button in ("append_clipboard", "reset_progress", "load_all_to_robot", "resume_to_robot", "on_close"):
+            for answer, saved in ((True, ["typed", "a"]), (False, ["a"]), (None, ["a"])):
+                with self.subTest(button=button, answer=answer):
+                    pm.save_playlist("My Mix", ["a"])
+                    library = gui_app.PlaylistLibraryWindow(self.app)
+                    library.select_playlist_by_name("My Mix")
+                    library.tracks_textbox.insert("1.0", "typed\n")
+                    self.dialogs.clear()
+                    self.answer = answer
+                    with mock.patch.object(gui_app.pyperclip, "paste", return_value="a"):
+                        getattr(library, button)()
+                    self.assertEqual(self.dialogs[0], "Unsaved Changes")
+                    self.assertEqual(pm.get_playlist("My Mix")["tracks"], saved)
+                    if answer is None:
+                        self.assertEqual(len(self.dialogs), 1)
+                        self.assertIn("typed", library.tracks_textbox.get("1.0", "end"))
+                    library.destroy()
+
+    def test_library_keeps_typed_changes_when_choosing_another_playlist_is_cancelled(self):
+        pm.save_playlist("My Mix", ["a"])
+        library = gui_app.PlaylistLibraryWindow(self.app)
+        self.addCleanup(library.destroy)
+        first, second = library.pl_listbox.get(0, "end")
+        library.tracks_textbox.insert("1.0", "typed\n")
+        for answer, selected in ((None, first), (False, second)):
+            self.answer = answer
+            library.pl_listbox.selection_clear(0, "end")
+            library.pl_listbox.selection_set(1)
+            library.on_playlist_select()
+            self.assertEqual(library.selected_playlist, selected)
+            self.assertEqual(library.pl_listbox.get(library.pl_listbox.curselection()[0]), selected)
+            self.assertEqual("typed" in library.tracks_textbox.get("1.0", "end"), answer is None)
+
     def test_library_window(self):
         pm.save_playlist("My Mix", ["a", "b"])
         library = gui_app.PlaylistLibraryWindow(self.app)
