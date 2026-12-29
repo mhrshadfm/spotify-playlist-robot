@@ -33,7 +33,7 @@ def _clean_entry(entry):
     if not isinstance(entry, dict):
         entry = {}
     tracks = entry.get("tracks")
-    entry["tracks"] = [t for t in tracks if isinstance(t, str)] if isinstance(tracks, list) else []
+    entry["tracks"] = [app_data.clean_line(t) for t in tracks if isinstance(t, str)] if isinstance(tracks, list) else []
     index = entry.get("last_processed_index")
     index = index if isinstance(index, int) else 0
     entry["last_processed_index"] = min(max(0, index), len(entry["tracks"]))

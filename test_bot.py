@@ -89,7 +89,19 @@ class TestTrackFiles(CleanDataFolder):
                 self.assertEqual(app_data.read_tracks_file(path), ["Beyoncé - Halo", "گوگوش - پل"])
 
 
+    def test_invisible_direction_marks(self):
+        text = "\u200f# comment\n\u200e\n \u200f گوگوش - پل \u200e\u3000\n\u202bمی\u200cخوام\u202c\n💜\u200d🔥"
+        self.assertEqual(app_data.parse_tracks(text), ["گوگوش - پل", "می\u200cخوام", "💜\u200d🔥"])
+
+
 class TestPlaylistMemory(CleanDataFolder):
+    def test_direction_marks_do_not_make_a_new_song(self):
+        self.write("playlists_db.json", json.dumps({"Mix": {"tracks": ["\u200fپل", "b"]}}).encode())
+        pm.save_playlist("Mix", app_data.parse_tracks("پل\u200e\nc"), append=True)
+        self.assertEqual(pm.get_playlist("Mix")["tracks"], ["پل", "b", "c"])
+        pm.mark_track_processed("Mix", "پل")
+        self.assertEqual(pm.get_unprocessed_tracks("Mix"), ["b", "c"])
+
     def test_save_append_and_resume(self):
         pm.save_playlist("Mix", ["a", "b", "c", "d"])
         pm.update_processed_index("Mix", 2)
