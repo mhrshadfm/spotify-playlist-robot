@@ -109,6 +109,12 @@ class SpotifyBotGUI(tk.Tk):
             self.stop_requested = True
         self.poll_job = self.after(30, self.poll)
 
+    def report_callback_exception(self, exc_type, error, traceback):
+        """Tk calls this when a button fails. The app has no console, so the user has to see it here."""
+        super().report_callback_exception(exc_type, error, traceback)
+        self.log_message(f"[!] Something went wrong: {error}")
+        messagebox.showerror("Something Went Wrong", f"That didn't work:\n{error}")
+
     def on_ui(self, func, *args, **kwargs):
         """Tk may only be used from the main thread, so the robot's thread calls it through here."""
         if threading.current_thread() is threading.main_thread():

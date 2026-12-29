@@ -321,6 +321,16 @@ class TestWindow(CleanDataFolder):
         self.app.start_automation()
         self.assertEqual(self.dialogs, ["Empty Track List"])
 
+    def test_failed_button_is_reported(self):
+        self.app.playlist_var.set("My Mix")
+        self.type_songs("a")
+        self.app.after(0, self.app.save_current_to_memory)
+        with mock.patch.object(gui_app.playlist_manager, "save_playlists_db", side_effect=PermissionError("file is locked")), \
+                mock.patch.object(gui_app.tk.Tk, "report_callback_exception"):
+            self.app.update()
+        self.assertEqual(self.dialogs, ["Something Went Wrong"])
+        self.assertIn("file is locked", self.app.log_text.get("1.0", "end"))
+
     def test_saving_the_resumed_list_keeps_the_finished_songs(self):
         pm.save_playlist("My Mix", list("abcd"))
         pm.update_processed_index("My Mix", 2)
