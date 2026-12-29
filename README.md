@@ -147,6 +147,7 @@ python spotify_bot.py --mode 1 --dry-run                # simulate only
 | `--speed 2.0` | Speed |
 | `--enter` / `--no-enter` | Press Enter after typing a song, or not |
 | `--dry-run` | Simulate without touching the mouse or Spotify |
+| `--config file.json` | Use another settings and positions file, also with `--calibrate` |
 
 ---
 
