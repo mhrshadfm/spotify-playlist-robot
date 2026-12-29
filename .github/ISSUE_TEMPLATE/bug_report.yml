@@ -1,0 +1,61 @@
+name: Bug report
+description: Something in Spotify Playlist Robot doesn't work as it should
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: "Thank you for reporting a problem. Please check first that you use the [latest version](https://github.com/mhrshadfm/spotify-playlist-robot/releases/latest)."
+  - type: textarea
+    id: what
+    attributes:
+      label: "What happened?"
+      description: "And what did you expect instead?"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: "How can I make it happen again?"
+      description: "Step by step, starting from opening it"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: "Spotify Playlist Robot version"
+      placeholder: "For example 3.1.2"
+    validations:
+      required: true
+  - type: dropdown
+    id: windows
+    attributes:
+      label: "Windows version"
+      options:
+        - "Windows 11"
+        - "Windows 10"
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: "Which mode?"
+      options:
+        - "Keyboard shortcuts"
+        - "Mouse robot"
+        - "Not sure"
+    validations:
+      required: true
+  - type: input
+    id: spotify
+    attributes:
+      label: "Spotify version"
+      placeholder: "In Spotify: Help, then About Spotify"
+    validations:
+      required: false
+  - type: textarea
+    id: more
+    attributes:
+      label: "Screenshots or anything else"
+      description: "You can drag pictures into this box"
+    validations:
+      required: false
