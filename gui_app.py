@@ -860,7 +860,15 @@ class PlaylistLibraryWindow(tk.Toplevel):
 
         self.selected_playlist = None
         self.build_ui()
+        self.fit_window_to_screen()
         self.load_playlist_list()
+
+    def fit_window_to_screen(self):
+        """Text and buttons grow with the Windows display scale, so the window has to grow too."""
+        self.update_idletasks()
+        width = min(max(820, self.winfo_reqwidth()), self.winfo_screenwidth() - 40)
+        height = min(max(620, self.winfo_reqheight()), self.winfo_screenheight() - 90)
+        self.geometry(f"{width}x{height}")
 
     def build_ui(self):
         # Header
@@ -885,6 +893,10 @@ class PlaylistLibraryWindow(tk.Toplevel):
         lbl_pl_hdr = tk.Label(left_col, text="Saved Playlists:", font=("Segoe UI", 9, "bold"), fg=TEXT_WHITE, bg=CARD_BG)
         lbl_pl_hdr.pack(anchor="w", pady=(0, 6))
 
+        # The buttons are packed first, so on a small screen the list gets shorter and not the buttons
+        left_btn_frame = tk.Frame(left_col, bg=CARD_BG, pady=8)
+        left_btn_frame.pack(side="bottom", fill="x")
+
         # Listbox with scrollbar
         lb_frame = tk.Frame(left_col, bg=CARD_BG)
         lb_frame.pack(fill="both", expand=True)
@@ -898,9 +910,6 @@ class PlaylistLibraryWindow(tk.Toplevel):
         lb_scroll.pack(side="right", fill="y")
 
         # Left Column Buttons
-        left_btn_frame = tk.Frame(left_col, bg=CARD_BG, pady=8)
-        left_btn_frame.pack(fill="x")
-
         btn_new = tk.Button(left_btn_frame, text="➕ New Playlist", font=("Segoe UI", 8, "bold"), bg="#282828", fg=SPOTIFY_GREEN, activebackground="#383838", relief="flat", pady=4, cursor="hand2", command=self.create_new_playlist)
         btn_new.pack(fill="x", pady=2)
 
@@ -931,6 +940,10 @@ class PlaylistLibraryWindow(tk.Toplevel):
         self.lbl_processed_info = tk.Label(self.sub_status_frame, text="", font=("Segoe UI", 8), fg=TEXT_WHITE, bg=CARD_BG)
         self.lbl_processed_info.pack(side="right")
 
+        # Actions Toolbar (Copy full song list, Load into Robot, Resume Unprocessed, Append, Save, Reset Progress)
+        act_bar = tk.Frame(right_col, bg=CARD_BG, pady=8)
+        act_bar.pack(side="bottom", fill="x")
+
         # Songs Textbox
         txt_frame = tk.Frame(right_col, bg=CARD_BG)
         txt_frame.pack(fill="both", expand=True)
@@ -942,10 +955,6 @@ class PlaylistLibraryWindow(tk.Toplevel):
         txt_scroll = ttk.Scrollbar(txt_frame, command=self.tracks_textbox.yview)
         self.tracks_textbox.configure(yscrollcommand=txt_scroll.set)
         txt_scroll.pack(side="right", fill="y")
-
-        # Actions Toolbar (Copy full song list, Load into Robot, Resume Unprocessed, Append, Save, Reset Progress)
-        act_bar = tk.Frame(right_col, bg=CARD_BG, pady=8)
-        act_bar.pack(fill="x")
 
         # Row 1: Copy, Load All, Resume
         r1 = tk.Frame(act_bar, bg=CARD_BG)
